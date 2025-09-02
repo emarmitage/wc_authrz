@@ -19,7 +19,7 @@ import warnings
 warnings.simplefilter(action='ignore')
 
 import os
-import cx_Oracle
+import oracledb
 import numpy as np
 import pandas as pd
 import geopandas as gpd
@@ -30,13 +30,20 @@ import timeit
 def connect_to_DB (username,password,hostname):
     """ Returns a connection to Oracle database"""
     try:
-        connection = cx_Oracle.connect(username, password, hostname, encoding="UTF-8")
-        print  ("...Successffuly connected to the database")
-    except:
-        raise Exception('...Connection failed! Please verifiy your login parameters')
+      connection = oracledb.connect(
+          user=username,
+          password=password,
+          dsn=hostname
+      )
+      print("Connected to Oracle successfully")
+      return connection
 
-    return connection
-
+    except oracledb.DatabaseError as e:
+        print(f"Database connection error: {e}")
+        return
+    except Exception as e:
+        print(f"An unexpected error occurred: {e}")
+        return
 
 def load_queries():
     """ Return the SQL queries that will be executed"""
@@ -284,7 +291,8 @@ if __name__ == "__main__":
     start_t = timeit.default_timer() #start time
 
     ############################ CHANGE WORKSPACE AND REPORTING YEAR ########################################
-    workspace= r'W:\lwbc\visr\Workarea\moez_labiadh\WORKSPACE\20250805_maanulth_reporting_2025'
+    #workspace= r'W:\lwbc\visr\Workarea\moez_labiadh\WORKSPACE\20250805_maanulth_reporting_2025\sept02_run'
+    workspace = r'\\spatialfiles.bcgov\srm\gss\projects\gr_2024_73_maanulth_roa\deliverables\reports\lands_20250902'
     fiscal= 2025  
     ############################ CHANGE WORKSPACE AND REPORTING YEAR ########################################
         
